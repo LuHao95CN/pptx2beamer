@@ -1,0 +1,52 @@
+\documentclass[aspectratio={{ aspect_ratio }}]{beamer}
+
+% Packages for layout and positioning
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{textpos}
+
+% Define absolute positioning grid (0 to 1)
+\setlength{\TPHorizModule}{\paperwidth}
+\setlength{\TPVertModule}{\paperheight}
+\textblockorigin{0mm}{0mm}
+
+\usetheme{metropolis} % A clean, modern theme
+
+\title{Converted Presentation}
+\author{pptx2beamer}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+    \titlepage
+\end{frame}
+
+{% for slide in slides %}
+\begin{frame}{ {{ slide.title }} }
+    \begin{tikzpicture}[remember picture, overlay]
+        % Use a coordinate system from (0,0) at top-left to (1,-1) at bottom-right
+        % Note: Beamer/TikZ (0,0) is usually center or bottom-left, 
+        % but we'll use 'current page.north west' as reference.
+        
+        {% for element in slide.elements %}
+        \node[anchor=north west, inner sep=0pt, outer sep=0pt] at ([xshift={{ element.x }}\paperwidth, yshift=-{{ element.y }}\paperheight]current page.north west) {
+            {% if element.type == 'image' %}
+            \includegraphics[width={{ element.w }}\paperwidth, height={{ element.h }}\paperheight, keepaspectratio]{ {{ element.content }} }
+            {% elif element.type == 'text' %}
+            \begin{minipage}[t][{{ element.h }}\paperheight]{ {{ element.w }}\paperwidth }
+                \fontsize{ {{ element.font_size }} }{ {{ element.font_size * 1.2 }} }\selectfont
+                {{ element.content }}
+            \end{minipage}
+            {% elif element.type == 'shape' %}
+            \draw[blue, thick] (0,0) rectangle ({{ element.w }}\paperwidth, -{{ element.h }}\paperheight);
+            {% endif %}
+        };
+        {% endfor %}
+    \end{tikzpicture}
+\end{frame}
+{% endfor %}
+
+\end{document}
